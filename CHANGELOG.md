@@ -1,11 +1,6 @@
 # Changelog
 
-All notable changes to this project are listed here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
-[Semantic Versioning](https://semver.org/). Every push to `master` with a new `VERSION`
-is published as a [release](https://github.com/sawongam/clevo-control-center-linux/releases).
-
-## [0.2.3] - 2026-12-01
+## [0.2.3]
 
 ### Security
 - `ccenterd` only forwards the DCHU functions the apps and `ccenterctl` use. Any other
@@ -21,13 +16,13 @@ is published as a [release](https://github.com/sawongam/clevo-control-center-lin
 ### Fixed
 - `ccenterd --socket` with a bare file name no longer crashes at start.
 
-## [0.2.2] - 2026-11-17
+## [0.2.2]
 
 ### Fixed
 - Sliders with snap-to-tick now set `TickFrequency`, so they snap to the right steps.
 - Fan Speed Setting: the fan mode button panel width and margins.
 
-## [0.2.1] - 2026-11-16
+## [0.2.1]
 
 ### Added
 - `ccenterctl` uses the `ccenterd` socket when the service is running, so it works without
@@ -43,7 +38,7 @@ is published as a [release](https://github.com/sawongam/clevo-control-center-lin
 ### Fixed
 - GPU Overclocking: long CPU names no longer get clipped in the system monitor.
 
-## [0.2.0] - 2026-11-15
+## [0.2.0]
 
 ### Changed
 - CI actions moved to their Node 24 releases.
@@ -52,7 +47,7 @@ is published as a [release](https://github.com/sawongam/clevo-control-center-lin
 ### Fixed
 - `ccenterctl` suggests `modprobe ccenter_dchu` when the device is missing.
 
-## [0.1.0] - 2026-11-15
+## [0.1.0]
 
 First release.
 
