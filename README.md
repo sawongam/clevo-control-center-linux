@@ -213,6 +213,7 @@ The decoded command set and the hardware test log are in [docs/protocol.md](docs
 
 ## Documentation
 
+- [CHANGELOG.md](CHANGELOG.md): what changed in each release
 - [docs/roadmap.md](docs/roadmap.md): what works, what does not, and the open work
 - [docs/protocol.md](docs/protocol.md): the firmware protocol
 - [docs/porting.md](docs/porting.md): how the Windows apps were ported, and the rules for changing them
