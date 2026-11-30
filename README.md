@@ -206,6 +206,8 @@ The decoded command set and the hardware test log are in [docs/protocol.md](docs
   reboot, and the service then applies your last settings again.
 - Fan Speed Setting writes the fan defaults and a default curve to the firmware the first time it starts, as the
   Windows app does.
+- Any local user can reach the service, as on Windows, but it only forwards the firmware functions the apps use.
+  `sudo ccenterctl raw` goes to the device directly for anything else.
 - CPU and GPU overclock writes are refused unless `/etc/ccenter/oc-unlocked` exists. They are not connected to a
   real back-end in any case. Leave that file alone unless you are developing that part.
 
