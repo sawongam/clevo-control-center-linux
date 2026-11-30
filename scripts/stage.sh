@@ -26,12 +26,11 @@ install -d "$dest/usr/bin"
 install -m 755 cli/ccenterctl "$dest/usr/bin/ccenterctl"
 ln -sf /opt/ccenter/ControlCenter30/ControlCenter30 "$dest/usr/bin/ccenter"
 
-# Kernel module source for DKMS, and loading it at boot.
+# Kernel module source for DKMS. udev loads it at boot on Clevo machines (ACPI ID CLV0001).
 rm -rf "$dest/usr/src/ccenter_dchu-$module_version"
 install -d "$dest/usr/src/ccenter_dchu-$module_version"
 install -m 644 kernel/Makefile kernel/dkms.conf kernel/ccenter_dchu.c kernel/ccenter_dchu.h \
   "$dest/usr/src/ccenter_dchu-$module_version/"
-install -D -m 644 packaging/ccenter_dchu.conf "$dest/usr/lib/modules-load.d/ccenter_dchu.conf"
 
 # Service, menu entry, icon, licence.
 install -D -m 644 packaging/ccenterd.service "$dest/usr/lib/systemd/system/ccenterd.service"

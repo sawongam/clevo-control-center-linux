@@ -306,7 +306,7 @@ def main():
     s = sp.add_parser("kbd", help="keyboard backlight")
     s.add_argument("--color", help="hex RRGGBB")
     s.add_argument("--brightness", type=int, help="0-100")
-    s = sp.add_parser("raw", help="raw DCHU call (expert)")
+    s = sp.add_parser("raw", help="raw DCHU call, straight to the device (expert, root)")
     s.add_argument("func")
     s.add_argument("arg", nargs="?", default="0")
     s.add_argument("--buf", help="hex buffer argument")
@@ -314,6 +314,9 @@ def main():
 
     if a.cmd == "kbd":
         return cmd_kbd(None, a)
+    if a.cmd == "raw":
+        # ccenterd only forwards the functions the apps use; raw calls go to the device (root).
+        return cmd_raw(Dchu(), a)
     globals()[f"cmd_{a.cmd}"](open_dchu(), a)
 
 

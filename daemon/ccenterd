@@ -15,8 +15,9 @@ Owns /dev/ccenter_dchu and serves the unprivileged UI apps over a unix socket
 
 "App settings" replace the Windows-side store behind InsydeDCHU Read/WriteAppSettings.
 The last performance mode, fan mode and custom fan curve are remembered and re-applied
-at start (the firmware forgets them on reboot). Overclocking commands are refused unless
-/etc/ccenter/oc-unlocked exists.
+at start (the firmware forgets them on reboot). Only the DCHU functions the apps use are
+forwarded (ALLOWED_FUNCS), and overclocking writes are refused unless /etc/ccenter/oc-unlocked
+exists.
 """
 
 import argparse
@@ -47,6 +48,19 @@ OC_LOCKED = {}
 
 # AppSettings ranges (page -> inclusive offset span) that hold CPU/GPU overclock values.
 OC_APPSET = {6: (32, 84), 5: (16, 23)}
+
+# The socket is open to every local user, so only the DCHU functions the apps and ccenterctl
+# actually call are forwarded to the firmware; anything else is refused. Collected from every
+# command passed to the InsydeDCHU wrappers in src/ (and cli/ccenterctl). Add a function here
+# only together with the code that needs it. `sudo ccenterctl raw` talks to the device
+# directly and is not limited by this list.
+ALLOWED_FUNCS = frozenset({
+    0x04, 0x07, 0x0C, 0x0D, 0x0E, 0x10, 0x11, 0x12, 0x13, 0x22, 0x27, 0x3C, 0x3D, 0x41,
+    0x46, 0x48, 0x4F, 0x52, 0x5E, 0x60, 0x67, 0x6B, 0x73, 0x75, 0x76, 0x79, 0x7A,
+})
+
+# AppSettings pages the apps use (FnKey's first run clears pages 0-15).
+APP_PAGES = 16
 
 lock = threading.Lock()
 
@@ -101,6 +115,8 @@ class State:
         os.replace(tmp, self.path)
 
     def page(self, p):
+        if not 0 <= p < APP_PAGES:
+            raise ValueError("page")
         return bytearray.fromhex(self.s["pages"].get(str(p), "00" * 256))
 
     def appget(self, p, off, ln):
@@ -169,10 +185,12 @@ def handle(req, dchu, state, mock):
     op = req.get("op")
     if op == "call":
         func = int(req["func"])
-        if not 0 <= func <= 0xFF:
-            raise ValueError("func")
+        if func not in ALLOWED_FUNCS:
+            return {"ok": False, "err": "func not allowed"}
         buf = bytes.fromhex(req["buf"]) if req.get("buf") is not None else None
-        arg = int(req.get("int", 0))
+        if buf is not None and len(buf) > 256:
+            raise ValueError("buf")
+        arg = int(req.get("int", 0)) & 0xFFFFFFFF
         if oc_locked(func, arg, buf):
             return {"ok": False, "err": "oc-locked"}
         out = dchu.call(func, arg, buf)
@@ -240,7 +258,7 @@ def main():
     if not a.no_restore and not a.mock:
         restore(dchu, state)
 
-    os.makedirs(os.path.dirname(a.socket), exist_ok=True)
+    os.makedirs(os.path.dirname(a.socket) or ".", exist_ok=True)
     try:
         os.unlink(a.socket)
     except FileNotFoundError:

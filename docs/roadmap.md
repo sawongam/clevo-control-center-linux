@@ -7,9 +7,9 @@ Center 3.0 with the same look and behaviour, installed as one program. Design no
 ## Components
 | path | what |
 |---|---|
-| `kernel/` | `ccenter_dchu` kernel module (DKMS) providing `/dev/ccenter_dchu` |
+| `kernel/` | `ccenter_dchu` kernel module (DKMS) providing `/dev/ccenter_dchu`; autoloaded by udev on ACPI ID `CLV0001` |
 | `cli/ccenterctl` | CLI: status, table, perf, fan, curve, kbd, raw |
-| `daemon/ccenterd` | root daemon on `/run/ccenter/ccd.sock`; keeps app settings; re-applies perf/fan/curve at boot |
+| `daemon/ccenterd` | root daemon on `/run/ccenter/ccd.sock`; forwards only the DCHU functions the apps use; keeps app settings (pages 0-15); re-applies perf/fan/curve at boot |
 | `src/CCenter.Platform/` | shared library: `InsydeDCHU` drop-in, `MockBackend`, `Ini`/`Reg`/`CcPaths` shims, `AppHost` (`--screenshot`) |
 | `src/<App>/` | one project per app; notes in [apps/](apps/) |
 | `scripts/` | `build.sh` (publishes to `dist/`), `stage.sh` (lays out the installed files), `install.sh`, `uninstall.sh` |
@@ -48,10 +48,10 @@ are in the per-app notes.
 4. Fn-key events: a kernel/ACPI notify path feeding FnKey.
 5. Flexikey macros: apply them through uinput.
 6. Real CPU and GPU overclock back-ends (XTU equivalent; nvidia-settings). Writes stay locked until tested.
-7. Daemon: the `OC_LOCKED` table for DCHU functions is empty, so only app-settings ranges are protected.
-8. Daemon: `appget`/`appset` accept any page number; they should be restricted to the pages the apps use.
-9. Tray icon for FnKey, autostart integration.
-10. Reports from other Clevo models.
+7. Daemon: the `OC_LOCKED` table for DCHU functions is empty, so overclock writes are only blocked in the
+   app-settings ranges. Other DCHU calls are limited to the functions the apps use (`ALLOWED_FUNCS`).
+8. Tray icon for FnKey, autostart integration.
+9. Reports from other Clevo models.
 
 ## Known notes
 - Windows fonts are mapped to free look-alikes (Liberation Sans, Noto Sans), so glyph shapes differ slightly.

@@ -57,10 +57,16 @@ jobs:
           for _ in $(seq 20); do [ -S "$RUNNER_TEMP/ccd.sock" ] && break; sleep 0.2; done
           python3 - "$RUNNER_TEMP/ccd.sock" <<'PY'
           import json, socket, sys
-          s = socket.socket(socket.AF_UNIX)
-          s.connect(sys.argv[1])
-          s.sendall(b'{"op":"info"}\n')
-          reply = json.loads(s.makefile().readline())
-          print(reply)
-          assert reply["ok"] and reply["mock"]
+          def ask(req):
+              s = socket.socket(socket.AF_UNIX)
+              s.connect(sys.argv[1])
+              s.sendall((json.dumps(req) + "\n").encode())
+              reply = json.loads(s.makefile().readline())
+              print(req, "->", reply)
+              return reply
+          assert ask({"op": "info"})["mock"]
+          assert ask({"op": "call", "func": 0x79, "int": 0x01000000})["ok"]
+          assert not ask({"op": "call", "func": 0x01, "int": 0})["ok"], "unlisted func must be refused"
+          assert ask({"op": "appset", "page": 2, "off": 0, "data": "01"})["ok"]
+          assert not ask({"op": "appset", "page": 99, "off": 0, "data": "01"})["ok"], "bad page must be refused"
           PY

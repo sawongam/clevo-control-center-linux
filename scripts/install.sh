@@ -23,6 +23,7 @@ systemctl stop ccenterd 2>/dev/null || true
 dkms remove "ccenter_dchu/$module_version" --all >/dev/null 2>&1 || true
 # Locations used before the suite was installed as a single program.
 rm -f /etc/systemd/system/ccenterd.service /etc/modules-load.d/ccenter_dchu.conf \
+  /usr/lib/modules-load.d/ccenter_dchu.conf \
   /usr/local/bin/ccenterctl /usr/local/bin/ccenter-* \
   /usr/share/applications/ccenter-*.desktop /usr/share/icons/hicolor/256x256/apps/ccenter-*.png
 
