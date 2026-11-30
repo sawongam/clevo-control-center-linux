@@ -13,6 +13,10 @@
  *
  * The argument encoding mirrors tuxedo-drivers' clevo_acpi.c, which is known
  * to work on this firmware. Root-only misc device /dev/ccenter_dchu.
+ *
+ * The module does not bind to the device as a driver: tuxedo-drivers' clevo_acpi
+ * may already own it, and both have to work side by side. The ACPI ID table is
+ * only exported for autoloading, so udev loads the module on Clevo machines.
  */
 #include <linux/module.h>
 #include <linux/acpi.h>
@@ -25,8 +29,15 @@
 
 #include "ccenter_dchu.h"
 
+#define DCHU_HID  "CLV0001"
 #define DCHU_PATH "\\_SB.DCHU"
 #define DCHU_UUID "93f224e4-fbdc-4bbf-add6-db71bdc0afad"
+
+static const struct acpi_device_id ccenter_dchu_ids[] = {
+	{ DCHU_HID, 0 },
+	{ }
+};
+MODULE_DEVICE_TABLE(acpi, ccenter_dchu_ids);
 
 static acpi_handle dchu_handle;
 static guid_t dchu_guid;
@@ -122,24 +133,38 @@ static struct miscdevice dchu_dev = {
 	.mode = 0600,
 };
 
+/* Find the device by its HID; fall back to the path used by known boards. */
+static int dchu_find(void)
+{
+	struct acpi_device *adev;
+
+	adev = acpi_dev_get_first_match_dev(DCHU_HID, NULL, -1);
+	if (adev) {
+		dchu_handle = acpi_device_handle(adev);
+		acpi_dev_put(adev);
+		if (dchu_handle)
+			return 0;
+	}
+	if (ACPI_SUCCESS(acpi_get_handle(NULL, DCHU_PATH, &dchu_handle)))
+		return 0;
+	return -ENODEV;
+}
+
 static int __init ccenter_dchu_init(void)
 {
-	acpi_status st;
-
-	st = acpi_get_handle(NULL, DCHU_PATH, &dchu_handle);
-	if (ACPI_FAILURE(st)) {
-		pr_err("ccenter_dchu: %s not found\n", DCHU_PATH);
+	if (dchu_find()) {
+		pr_err("ccenter_dchu: no %s device (%s) found\n", DCHU_HID, DCHU_PATH);
 		return -ENODEV;
 	}
 	if (guid_parse(DCHU_UUID, &dchu_guid))
 		return -EINVAL;
 	if (!acpi_check_dsm(dchu_handle, &dchu_guid, 0, 0) &&
 	    !acpi_has_method(dchu_handle, "_DSM")) {
-		pr_err("ccenter_dchu: no _DSM on %s\n", DCHU_PATH);
+		pr_err("ccenter_dchu: no _DSM on %s\n", DCHU_HID);
 		return -ENODEV;
 	}
 
-	pr_info("ccenter_dchu: bound to %s\n", DCHU_PATH);
+	pr_info("ccenter_dchu: using %s\n", DCHU_HID);
 	return misc_register(&dchu_dev);
 }
 

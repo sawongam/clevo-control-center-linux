@@ -15,7 +15,7 @@ name="ccenter-$(cat VERSION)-linux-x64"
 
 tar -czf "$out/$name.tar.gz" --owner=0 --group=0 --transform "s|^|$name/|" \
   dist kernel daemon cli \
-  packaging/ccenterd.service packaging/ccenter.desktop packaging/ccenter.png packaging/ccenter_dchu.conf \
+  packaging/ccenterd.service packaging/ccenter.desktop packaging/ccenter.png \
   scripts/stage.sh scripts/install.sh scripts/uninstall.sh \
   LICENSE README.md VERSION
 echo "$out/$name.tar.gz"

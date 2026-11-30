@@ -7,7 +7,7 @@ Center 3.0 with the same look and behaviour, installed as one program. Design no
 ## Components
 | path | what |
 |---|---|
-| `kernel/` | `ccenter_dchu` kernel module (DKMS) providing `/dev/ccenter_dchu` |
+| `kernel/` | `ccenter_dchu` kernel module (DKMS) providing `/dev/ccenter_dchu`; autoloaded by udev on ACPI ID `CLV0001` |
 | `cli/ccenterctl` | CLI: status, table, perf, fan, curve, kbd, raw |
 | `daemon/ccenterd` | root daemon on `/run/ccenter/ccd.sock`; forwards only the DCHU functions the apps use; keeps app settings (pages 0-15); re-applies perf/fan/curve at boot |
 | `src/CCenter.Platform/` | shared library: `InsydeDCHU` drop-in, `MockBackend`, `Ini`/`Reg`/`CcPaths` shims, `AppHost` (`--screenshot`) |
